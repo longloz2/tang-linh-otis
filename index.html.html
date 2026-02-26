@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Nguyễn Linh ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fff8fa;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            color: #444; overflow-x: hidden; position: relative;
+        }
+
+        /* Thanh tiến trình phía trên */
+        #progress-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 6px;
+            background: #ffe0e6; z-index: 2000; display: none;
+        }
+        #progress-bar {
+            width: 0%; height: 100%; background: #ff4d6d;
+            transition: 0.5s ease; box-shadow: 0 0 10px #ff4d6d;
+        }
+
+        /* Login Overlay */
+        #login-overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: #fff8fa; display: flex; align-items: center; justify-content: center;
+            transition: 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-card {
+            background: white; padding: 45px; border-radius: 28px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.1);
+            text-align: center; width: 340px; border: 1px solid #ffebf0;
+        }
+
+        input {
+            width: 100%; padding: 14px; margin: 10px 0;
+            border: 1.5px solid #eee; border-radius: 14px;
+            text-align: center; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: #ff4d6d; box-shadow: 0 0 8px rgba(255, 77, 109, 0.2); }
+
+        .btn {
+            background: #ff4d6d; color: white; padding: 15px;
+            border: none; border-radius: 14px; cursor: pointer;
+            width: 100%; font-weight: 600; margin-top: 15px;
+            transition: 0.3s;
+        }
+        .btn:hover { background: #ff758c; transform: translateY(-2px); }
+
+        /* Main Content */
+        #main-content {
+            display: none; width: 90%; max-width: 900px;
+            text-align: center; padding: 50px 20px; z-index: 10;
+        }
+
+        #gallery {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 25px; margin: 40px 0; perspective: 1000px;
+        }
+
+        .photo-frame {
+            width: 190px; height: 260px;
+            background: white; border: 10px solid white; border-bottom: 40px solid white;
+            border-radius: 4px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            opacity: 0; transform: rotateY(-30deg) translateZ(-100px);
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+
+        .photo-frame.show {
+            opacity: 1; transform: rotateY(0deg) translateZ(0);
+        }
+
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        #final-wish {
+            display: none; margin-top: 40px; padding: 40px;
+            background: white; border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+            animation: slideUp 1s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hiệu ứng lấp lánh khi di chuột */
+        .sparkle {
+            position: absolute; width: 6px; height: 6px;
+            background: #ff4d6d; border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            animation: sparkleAnim 0.8s linear forwards;
+        }
+        @keyframes sparkleAnim {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0) translateY(-20px); opacity: 0; }
+        }
+
+        .floating-emoji {
+            position: absolute; pointer-events: none;
+            z-index: 5; animation: flyUp linear forwards;
+        }
+        @keyframes flyUp { to { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body onmousemove="createSparkle(event)">
+
+    <div id="progress-container"><div id="progress-bar"></div></div>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <div style="font-size: 45px; margin-bottom: 15px;">🌸</div>
+            <h2 style="font-weight: 700;">Gửi Nguyễn Linh!</h2>
+            <p style="color: #999; margin-bottom: 20px;">Xác nhận để mở món quà bí mật</p>
+            <input type="text" id="user" placeholder="Tên tài khoản">
+            <input type="password" id="pass" placeholder="Mật khẩu">
+            <button class="btn" onclick="unlock()">Khám phá ngay ✨</button>
+            <p id="err" style="color: #ff4d6d; font-size: 13px; margin-top: 15px;"></p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <h1 style="color: #ff4d6d; font-size: 38px;">Nguyễn Linh (Otis)</h1>
+        <p style="color: #ff85a1; margin-top: 10px;" id="hint">Hãy nhấn nút bên dưới để bắt đầu món quà...</p>
+
+        <div id="gallery">
+            <div class="photo-frame" id="p1"><img src="file hình/hình 1.jpg"></div>
+            <div class="photo-frame" id="p2"><img src="file hình/hình 2.jpg"></div>
+            <div class="photo-frame" id="p3"><img src="file hình/hình 3.jpg"></div>
+            <div class="photo-frame" id="p4"><img src="file hình/hình 4.jpg"></div>
+            <div class="photo-frame" id="p5"><img src="file hình/hình 5.jpg"></div>
+        </div>
+
+        <button id="next-btn" class="btn" style="width: 180px; margin: 0 auto;" onclick="showNext()">Mở quà 🎁</button>
+
+        <div id="final-wish">
+            <h2 style="color: #ff4d6d; margin-bottom: 20px;">Happy Birthday! 🎂✨</h2>
+            <p style="line-height: 1.8; color: #555; font-size: 17px;">
+                Chúc <b>Nguyễn Linh</b> tuổi mới thật rực rỡ, luôn giữ được sự vui vẻ và rạng ngời. <br>
+                Mong rằng tuổi 21 của cậu sẽ ngập tràn những điều ngọt ngào và thành công. <br>
+                Cảm ơn cậu đã là một mảnh ghép thật đặc biệt! ❤️
+            </p>
+            <div style="margin-top: 25px; font-size: 28px;">🧸 🍬 🎈 🌸</div>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+
+        // Hiệu ứng lấp lánh theo chuột
+        function createSparkle(e) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = e.pageX + 'px';
+            sparkle.style.top = e.pageY + 'px';
+            // Ngẫu nhiên màu lấp lánh
+            const colors = ['#ff4d6d', '#ffd1dc', '#ff85a1', '#fff'];
+            sparkle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            document.body.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 800);
+        }
+
+        function unlock() {
+            const u = document.getElementById('user').value;
+            const p = document.getElementById('pass').value;
+
+            if(u === "NguyênLinh(Otis)" && p === "27022005") {
+                document.getElementById('login-overlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-overlay').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    document.getElementById('progress-container').style.display = 'block';
+                }, 800);
+            } else {
+                document.getElementById('err').innerText = "Sai mật mã rồi nè Linh ơi! ❌";
+            }
+        }
+
+        function showNext() {
+            count++;
+            if(count <= 5) {
+                const el = document.getElementById('p' + count);
+                el.classList.add('show');
+                
+                // Cập nhật thanh tiến trình
+                document.getElementById('progress-bar').style.width = (count * 20) + '%';
+                
+                confetti({
+                    particleCount: 40, spread: 60, origin: { y: 0.8 },
+                    colors: ['#ff4d6d', '#ffffff', '#ffd1dc']
+                });
+            }
+
+            if(count === 5) {
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('hint').style.display = 'none';
+                
+                setTimeout(() => {
+                    document.getElementById('final-wish').style.display = 'block';
+                    document.getElementById('progress-container').style.fadeOut;
+                    
+                    // Pháo hoa lớn kết thúc
+                    const duration = 6 * 1000;
+                    const end = Date.now() + duration;
+
+                    (function frame() {
+                        confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4d6d', '#ffd700'] });
+                        confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4d6d', '#ffd700'] });
+                        if (Date.now() < end) requestAnimationFrame(frame);
+                    }());
+
+                    startFlyingEmojis();
+                }, 800);
+            }
+        }
+
+        function startFlyingEmojis() {
+            setInterval(() => {
+                const e = document.createElement('div');
+                e.className = 'floating-emoji';
+                e.innerText = ['❤️', '💖', '✨', '🌸', '🎁'][Math.floor(Math.random() * 5)];
+                e.style.left = Math.random() * 100 + 'vw';
+                e.style.top = '105vh';
+                e.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                e.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                document.body.appendChild(e);
+                setTimeout(() => e.remove(), 6000);
+            }, 350);
+        }
+    </script>
+</body>
+</html>
